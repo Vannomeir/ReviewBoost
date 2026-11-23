@@ -1,92 +1,311 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reviewboost - Dashboard</title>
-    <!-- Reusing the same style sheet for consistency -->
+
+    <title>ReviewBoost - Dashboard</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <!-- QR Code Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    
+
 </head>
+
 <body class="dashboard-body">
-    
-    <!-- Sidebar -->
+
+    <!-- ==========================================
+         SIDEBAR
+    =========================================== -->
+
     <aside class="sidebar" id="sidebar">
-        <h2>Reviewboost</h2>
+
+        <h2>ReviewBoost</h2>
+
         <nav>
             <a href="dashboard.html" class="active">Dashboard</a>
             <a href="reviews.html">All Reviews</a>
             <a href="analytics.html">Analytics</a>
-            <a href="settings.html">Settings</a> <!-- Updated link here -->
+            <a href="settings.html">Settings</a>
             <a href="index.html">Log out</a>
         </nav>
+
     </aside>
 
-    <!-- Main Content -->
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
     <main class="main-content">
-        <header>
-            <button id="mobileMenuBtn" class="mobile-btn">☰ Menu</button>
-            <h1 id="business-name-display">Loading Business...</h1>
-            <h2>Dashboard Overview</h2>
-            <div class="user-profile">Admin</div>
+
+        <!-- HEADER -->
+
+        <header class="dashboard-header">
+
+            <div class="header-left">
+
+                <button id="mobileMenuBtn" class="mobile-btn" type="button">
+                    ☰ Menu
+                </button>
+
+                <div>
+                    <h1 id="business-name-display">
+                        Loading Business...
+                    </h1>
+
+                    <h2>Dashboard Overview</h2>
+                </div>
+
+            </div>
+
+            <div class="user-profile">
+                Admin
+            </div>
+
         </header>
 
+
+        <!-- ======================================
+             DASHBOARD STATISTICS
+        ======================================= -->
+
         <section class="stats-grid">
+
             <div class="stat-card">
                 <h3>Total Reviews</h3>
-                <p class="stat-number">1,284</p>
+                <p class="stat-number">0</p>
             </div>
+
             <div class="stat-card">
                 <h3>Average Rating</h3>
-                <p class="stat-number">4.8 <span>/ 5</span></p>
+                <p class="stat-number">0.0 <span>/ 5</span></p>
             </div>
+
             <div class="stat-card">
                 <h3>Pending Replies</h3>
-                <p class="stat-number">12</p>
+                <p class="stat-number">0</p>
             </div>
+
         </section>
 
-        <div class="card" style="margin-top: 20px;">
-    <h3>Your Public Feedback QR Code</h3>
-    <p style="color: #6b7280; font-size: 14px;">Print this code or share the link below so customers can leave reviews instantly without an SMS invitation.</p>
-    
-    <div style="margin: 15px 0;">
-        <input type="text" id="public-link-input" readonly style="width: 70%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;">
-        <button id="copy-link-btn" class="primary-btn" style="padding: 8px 15px;">Copy Link</button>
+
+        <!-- ======================================
+             FACEBOOK INTEGRATION
+        ======================================= -->
+
+        <section class="card facebook-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Facebook Integration</h2>
+
+                    <p>
+                        Connect your business Facebook Page to import
+                        customer reviews directly into ReviewBoost.
+                    </p>
+                </div>
+
+                <div class="facebook-icon">
+                    f
+                </div>
+
+            </div>
+
+
+            <!-- CONNECTION STATUS -->
+
+            <div class="facebook-status-container">
+
+                <span class="status-indicator" id="fb-status-indicator"></span>
+
+                <span id="fb-connection-status">
+                    Checking Facebook connection...
+                </span>
+
+            </div>
+
+
+            <!-- CONNECTION INFORMATION -->
+
+            <div class="facebook-info">
+
+                <p>
+                    <strong>What happens when you connect?</strong>
+                </p>
+
+                <ul>
+                    <li>Connect your own Facebook Business Page.</li>
+                    <li>Import available Facebook recommendations and ratings.</li>
+                    <li>View Facebook reviews alongside other ReviewBoost reviews.</li>
+                    <li>Synchronize new reviews whenever you need them.</li>
+                </ul>
+
+            </div>
+
+
+            <!-- FACEBOOK ACTION BUTTONS -->
+
+            <div class="facebook-actions">
+
+                <button
+                    type="button"
+                    id="connect-facebook-btn"
+                    class="facebook-connect-btn">
+
+                    Connect Facebook
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="sync-facebook-btn"
+                    class="primary-btn"
+                    style="display: none;">
+
+                    Sync Facebook Reviews
+
+                </button>
+
+            </div>
+
+
+            <p class="facebook-note">
+                Your Facebook connection is securely managed through
+                ReviewBoost's backend. Your Facebook access token is
+                never stored in your browser.
+            </p>
+
+        </section>
+
+
+        <!-- ======================================
+             PUBLIC FEEDBACK QR CODE
+        ======================================= -->
+
+        <section class="card qr-card">
+
+            <h2>Your Public Feedback QR Code</h2>
+
+            <p>
+                Print this code or share the link below so customers
+                can leave feedback instantly without an SMS invitation.
+            </p>
+
+
+            <div class="qr-link-container">
+
+                <input
+                    type="text"
+                    id="public-link-input"
+                    readonly
+                    placeholder="Generating feedback link...">
+
+                <button
+                    id="copy-link-btn"
+                    type="button"
+                    class="primary-btn">
+
+                    Copy Link
+
+                </button>
+
+            </div>
+
+
+            <div id="qrcode"></div>
+
+        </section>
+
+
+<!-- ======================================
+     RECENT REVIEWS
+======================================= -->
+
+<section class="recent-reviews">
+
+    <div class="reviews-heading">
+
+        <div>
+            <h2>Recent Reviews</h2>
+            <p>
+                Feedback received from your connected platforms.
+            </p>
+        </div>
+
+        <!-- PLATFORM FILTER -->
+        <div class="review-filter">
+
+            <label for="review-platform-filter">
+                Filter:
+            </label>
+
+            <select id="review-platform-filter">
+                <option value="all">All Platforms</option>
+                <option value="Facebook">Facebook</option>
+                <option value="ReviewBoost">ReviewBoost</option>
+            </select>
+
+        </div>
+
     </div>
 
-    <!-- The QR Code will be injected here -->
-    <div id="qrcode" style="display: flex; margin-top: 15px;"></div>
-</div>
+    <!-- REVIEWS TABLE -->
+    <div class="table-responsive">
+
+        <table class="dashboard-table">
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Rating</th>
+                    <th>Platform</th>
+                    <th>Feedback</th>
+                    <th>Customer / Reviewer</th>
+                </tr>
+            </thead>
+
+            <tbody id="reviewsTableBody">
+                <!-- Reviews loaded dynamically -->
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-        <section class="recent-reviews">
-            <h2>Recent Reviews</h2>
-            <table class="dashboard-table">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Rating</th>
-            <th>Platform</th>
-            <th>Feedback</th>
-            <th>Customer Email</th>
-        </tr>
-    </thead>
-    <!-- The JavaScript targets this exact ID to inject the real reviews -->
-    <tbody id="reviewsTableBody">
-        <!-- Leave this space completely empty! -->
-    </tbody>
-</table>
-        </section>
-        
+        <!-- ======================================
+             FOOTER
+        ======================================= -->
+
+        <footer class="dashboard-footer">
+
+            <p>
+                © 2026 ReviewBoost. All rights reserved.
+            </p>
+
+        </footer>
+
     </main>
 
-    
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- ==========================================
+         JAVASCRIPT
+    =========================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script src="api.js"></script>
+
     <script src="dashboard.js"></script>
+
 </body>
+
 </html>
