@@ -78,6 +78,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Initialize Facebook integration
         setupFacebookConnection(businessId);
 
+        setupGoogleConnection(businessId);
+
         // Initialize QR code
         setupBusinessQRCode(businessId);
 
@@ -408,6 +410,127 @@ async function checkFacebookConnection(businessId) {
     }
 
 }
+
+
+// ============================================================
+// GOOGLE BUSINESS PROFILE INTEGRATION
+// ============================================================
+
+function setupGoogleConnection(businessId) {
+
+    const connectBtn = document.getElementById('connect-google-btn');
+    const syncBtn = document.getElementById('sync-google-btn');
+
+    checkGoogleConnection(businessId);
+
+    if (connectBtn) {
+        connectBtn.addEventListener('click', async () => {
+            connectBtn.disabled = true;
+            connectBtn.textContent = "Connecting...";
+
+            try {
+                const { data, error } = await window.reviewBoostClient
+                    .functions.invoke('connect-google', {
+                        body: { business_id: businessId }
+                    });
+
+                if (error) throw error;
+                if (!data?.authorization_url) {
+                    throw new Error("Google authorization URL was not returned.");
+                }
+
+                window.location.assign(data.authorization_url);
+            } catch (err) {
+                console.error("Google connection error:", err);
+                alert("Unable to connect Google. Please try again.");
+                connectBtn.disabled = false;
+                connectBtn.textContent = "Connect Google";
+            }
+        });
+    }
+
+    if (syncBtn) {
+        syncBtn.addEventListener('click', async () => {
+            syncBtn.disabled = true;
+            syncBtn.textContent = "Synchronizing...";
+
+            try {
+                const { data, error } = await window.reviewBoostClient
+                    .functions.invoke('google-reviews', {
+                        body: { business_id: businessId }
+                    });
+
+                if (error) throw error;
+                if (data?.error) throw new Error(data.error);
+
+                await refreshDashboardReviews(businessId);
+
+                alert(
+                    `Google synchronization completed. ` +
+                    `${data.imported_count ?? 0} reviews processed.`
+                );
+            } catch (err) {
+                console.error("Google sync error:", err);
+                alert(err.message || "Unable to synchronize Google reviews.");
+            } finally {
+                syncBtn.disabled = false;
+                syncBtn.textContent = "Sync Google Reviews";
+            }
+        });
+    }
+
+}
+
+async function checkGoogleConnection(businessId) {
+
+    const statusDisplay = document.getElementById('google-connection-status');
+    const statusIndicator = document.getElementById('google-status-indicator');
+    const connectBtn = document.getElementById('connect-google-btn');
+    const syncBtn = document.getElementById('sync-google-btn');
+
+    try {
+        const { data, error } = await window.reviewBoostClient
+            .from('google_connections')
+            .select('location_name, location_id, is_active')
+            .eq('business_id', businessId)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        const connected = Boolean(data && data.is_active);
+
+        if (statusDisplay) {
+            statusDisplay.textContent = connected
+                ? `Connected to ${data.location_name || 'Google Business Profile'}`
+                : "Google Business Profile not connected";
+        }
+
+        if (statusIndicator) {
+            statusIndicator.classList.toggle('connected', connected);
+        }
+
+        if (connectBtn) {
+            connectBtn.textContent = connected
+                ? "Reconnect Google"
+                : "Connect Google";
+        }
+        if (statusIndicator) {
+            statusIndicator.classList.toggle('connected', connected);
+            statusIndicator.classList.toggle('disconnected', !connected);
+        }
+
+        if (syncBtn) {
+            syncBtn.style.display = connected ? 'inline-block' : 'none';
+        }
+    } catch (err) {
+        console.error("Google connection status error:", err.message);
+        if (statusDisplay) {
+            statusDisplay.textContent = "Unable to check Google connection";
+        }
+    }
+
+}
+
 
 // 7. DASHBOARD STATISTICS
 
